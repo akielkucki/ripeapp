@@ -4,63 +4,58 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
-import {
-  Avocado,
-  Bread,
-  Carrot,
-  Cheese,
-  Egg,
-  Steak,
-  Tomato,
-} from "./food-icons";
+import { FoodPattern } from "./food-pattern";
 import { MenuIcon } from "./menu-icon";
 
-/** The menu is an inverted food pyramid: proteins on top, grains at the point. */
-const tiers = [
+/** One full-width band per link, each in the color of its food group. */
+const bands = [
   {
     href: "/#how-it-works",
     label: "How it works",
-    fill: "var(--tomato)",
-    ink: "text-cream",
-    icons: [Steak, Egg],
+    group: "protein",
+    look: "bg-tomato text-cream",
+    tint: "#f4a99c",
   },
   {
     href: "/#goals",
     label: "Goals",
-    fill: "var(--orange)",
-    ink: "text-cream",
-    icons: [Cheese, Avocado],
+    group: "dairy",
+    look: "bg-orange text-cream",
+    tint: "#ffc797",
   },
   {
     href: "/#plans",
     label: "Plans",
-    fill: "var(--leaf)",
-    ink: "text-cream",
-    icons: [Tomato, Carrot],
+    group: "vegetables",
+    look: "bg-leaf text-cream",
+    tint: "#9cc79a",
   },
   {
     href: "/#questions",
     label: "Questions",
-    fill: "var(--butter)",
-    ink: "text-cocoa",
-    icons: [Bread],
+    group: "grains",
+    look: "bg-butter text-cocoa",
+    tint: "#bd7a0c",
+  },
+  {
+    href: "/#meal-bases",
+    label: "Get Started",
+    group: "fruit",
+    look: "bg-beet text-cream",
+    tint: "#dc97a8",
   },
 ];
 
-/** How far each side moves in per tier, in percent of the pyramid's width. */
-const slope = 8.25;
-
-const tier = {
-  hidden: { opacity: 0, y: -48, scale: 0.86 },
+/** Bands slide in from alternating sides, each one landing over the last. */
+const slide = {
+  hidden: (index: number) => ({ x: index % 2 ? "105%" : "-105%" }),
   shown: (index: number) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
+    x: 0,
     transition: {
       type: "spring" as const,
-      stiffness: 260,
+      stiffness: 170,
       damping: 24,
-      delay: 0.16 + index * 0.07,
+      delay: 0.12 + index * 0.07,
     },
   }),
 };
@@ -132,12 +127,12 @@ export function SiteMenu() {
         <AnimatePresence onExitComplete={() => dialog.current?.close()}>
           {open && (
             <motion.div
-              key="pyramid"
+              key="menu"
               initial={closed}
               animate={opened}
               exit={closed}
               transition={{ duration: 0.5, ease: [0.6, 0, 0.2, 1] }}
-              className="flex min-h-dvh flex-col bg-cream pt-4 text-cocoa"
+              className="flex min-h-dvh flex-col overflow-clip bg-cream pt-4 text-cocoa"
             >
               <div className="shrink-0 pr-(--scrollbar)">
                 <div className="wrap flex h-18 items-center justify-between pr-2 pl-5 sm:pr-3 sm:pl-7">
@@ -164,66 +159,25 @@ export function SiteMenu() {
                 aria-label="Main"
                 initial="hidden"
                 animate="shown"
-                className="pyramid"
+                className="bands"
               >
-                {tiers.map((item, index) => {
-                  const [Left, Right] = item.icons;
-                  const top = index * slope;
-                  const bottom = top + slope;
-                  return (
-                    <motion.div
-                      key={item.href}
-                      custom={index}
-                      variants={tier}
-                      className="tier"
+                {bands.map((band, index) => (
+                  <motion.div
+                    key={band.href}
+                    custom={index}
+                    variants={slide}
+                    className="band"
+                  >
+                    <Link
+                      href={band.href}
+                      onClick={close}
+                      className={`band-link display ${band.look}`}
                     >
-                      <Link
-                        href={item.href}
-                        onClick={close}
-                        className={`tier-link display ${item.ink}`}
-                        style={{ marginInline: `${top}%` }}
-                      >
-                        <Left />
-                        {item.label}
-                        {Right && <Right />}
-                      </Link>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        className="tier-shape"
-                        style={{ color: item.fill }}
-                      >
-                        <polygon
-                          points={`${top},0 ${100 - top},0 ${100 - bottom},100 ${bottom},100`}
-                        />
-                      </svg>
-                    </motion.div>
-                  );
-                })}
-
-                <motion.div
-                  custom={tiers.length}
-                  variants={tier}
-                  className="tier tier-base"
-                >
-                  <Link
-                    href="/#meal-bases"
-                    onClick={close}
-                    className="tier-link display text-cream"
-                  >
-                    Get Started
-                  </Link>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    className="tier-shape"
-                    style={{ color: "var(--tomato)" }}
-                  >
-                    <polygon points="0,0 100,0 100,72 50,100 0,72" />
-                  </svg>
-                </motion.div>
+                      <span className="band-label">{band.label}</span>
+                      <FoodPattern group={band.group} tint={band.tint} />
+                    </Link>
+                  </motion.div>
+                ))}
               </motion.nav>
             </motion.div>
           )}
