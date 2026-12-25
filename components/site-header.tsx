@@ -19,7 +19,7 @@ export function SiteHeader() {
             href="/#meal-bases"
             look="orange"
             size="sm"
-            className="py-3.5 max-sm:px-4"
+            className="py-3.5 max-sm:px-4 hover:bg-cream border-2 hover:border-orange border-cream"
           >
             Get Started
           </ButtonLink>
