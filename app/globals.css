@@ -1,26 +1,251 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --orange: #e8610f;
+  --orange-deep: #c94b05;
+  --cream: #fff3dc;
+  --cocoa: #33150a;
+  --butter: #ffcf5c;
+  --apricot: #ffb25e;
+  --peach: #ffd9bd;
+  --blush: #f7b9a1;
+  --beet: #7e1f35;
+  --marine: #0d5560;
+  --leaf: #2f5a33;
+  --lettuce: #5f9a3c;
+  --bun: #f0973d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-orange: var(--orange);
+  --color-orange-deep: var(--orange-deep);
+  --color-cream: var(--cream);
+  --color-cocoa: var(--cocoa);
+  --color-butter: var(--butter);
+  --color-apricot: var(--apricot);
+  --color-peach: var(--peach);
+  --color-blush: var(--blush);
+  --color-beet: var(--beet);
+  --color-marine: var(--marine);
+  --color-leaf: var(--leaf);
+  --color-bun: var(--bun);
+  --font-sans: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --radius-panel: 2rem;
+  --radius-section: clamp(2rem, 5vw, 4rem);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--cocoa);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background: var(--butter);
+    color: var(--cocoa);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Fredoka has a width axis. Headlines run narrow and heavy, body copy runs at normal width. */
+  .display {
+    font-stretch: 86%;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .display-xl {
+    font-size: clamp(3.25rem, 7.1vw, 7.25rem);
+    line-height: 0.9;
+  }
+
+  .display-lg {
+    font-size: clamp(2.625rem, 5.4vw, 5rem);
+  }
+
+  .display-md {
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.02;
+  }
+
+  /* Each section is a solid sheet with rounded shoulders, tucked over the one above it. */
+  .sheet {
+    position: relative;
+    overflow: clip;
+    margin-top: calc(var(--radius-section) * -1);
+    border-radius: var(--radius-section) var(--radius-section) 0 0;
+    padding: clamp(7rem, 11vw, 10rem) 0
+      calc(clamp(5.5rem, 11vw, 10rem) + var(--radius-section));
+  }
+
+  /* Meal bases: everything in the section fades away before the splash. */
+  .leaves {
+    transition:
+      opacity 350ms ease,
+      transform 350ms ease;
+  }
+
+  [data-leaving] .leaves {
+    opacity: 0;
+    transform: scale(0.96);
+    transition-delay: calc(var(--order) * 65ms);
+  }
+
+  /* Full-screen menu, built like a burger. */
+  .menu {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: transparent;
+  }
+
+  .menu::backdrop {
+    background: transparent;
+  }
+
+  .menu-layer {
+    position: relative;
+    margin-bottom: calc(var(--layer-round) * -1);
+    border-radius: 0 0 var(--layer-round) var(--layer-round);
+    --layer-round: clamp(1.25rem, 4vh, 2.5rem);
+  }
+
+  .menu-layer:last-child {
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  .menu-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-height: 4rem;
+    padding-top: var(--layer-round);
+    font-size: clamp(1.75rem, min(9vw, 7.2vh), 5rem);
+    line-height: 1;
+  }
+
+  .menu-link:focus-visible {
+    outline-offset: -0.75rem;
+    border-radius: var(--layer-round);
+  }
+
+  /* Frilly edge under the lettuce. */
+  .lettuce {
+    border-radius: 0;
+  }
+
+  .lettuce::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: 1rem;
+    background: radial-gradient(
+        circle at 50% 0,
+        var(--leaf) 0.95rem,
+        transparent 1rem
+      )
+      0 0 / 2.25rem 1rem repeat-x;
+  }
+
+  .wrap {
+    width: min(100% - 2.5rem, 78rem);
+    margin-inline: auto;
+  }
+
+  /* The hero photo was shot on orange. The section matches it, so the photo has no edge. */
+  .hero {
+    padding-bottom: var(--radius-section);
+    background: linear-gradient(#ea6310, #e8610f 60%, #dd5709);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      min-height: 54rem;
+    }
+  }
+
+  .hero-photo {
+    position: relative;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+
+  @media (min-width: 64rem) {
+    .hero-photo {
+      /* Keeps the fork clear of the headline from small laptops up to wide monitors. */
+      --start: calc(63.5vw - 28.5rem);
+      position: absolute;
+      top: 0;
+      left: var(--start);
+      width: max(88rem, 100vw - var(--start));
+      height: 100%;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 14%);
+      mask-image: linear-gradient(to right, transparent, #000 14%);
+    }
+  }
+
+  .plate-in {
+    animation: plate-in 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  @keyframes plate-in {
+    from {
+      transform: rotate(-70deg) scale(0.86);
+      opacity: 0;
+    }
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Answers open smoothly. Browsers without support just open them. */
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 220ms ease,
+      content-visibility 320ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
 }
