@@ -1,52 +1,78 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
-import { BurgerIcon } from "./burger-icon";
+import {
+  Avocado,
+  Bread,
+  Carrot,
+  Cheese,
+  Egg,
+  Steak,
+  Tomato,
+} from "./food-icons";
+import { MenuIcon } from "./menu-icon";
 
-/** The menu is a burger: one layer per link, top bun first. */
-const layers = [
+/** The menu is an inverted food pyramid: proteins on top, grains at the point. */
+const tiers = [
   {
     href: "/#how-it-works",
     label: "How it works",
-    look: "bg-leaf text-cream lettuce",
+    fill: "var(--tomato)",
+    ink: "text-cream",
+    icons: [Steak, Egg],
   },
-  { href: "/#goals", label: "Goals", look: "bg-beet text-cream" },
-  { href: "/#meal-bases", label: "Meal bases", look: "bg-butter text-cocoa" },
-  { href: "/#plans", label: "Plans", look: "bg-cocoa text-cream" },
-  { href: "/#questions", label: "Questions", look: "bg-blush text-cocoa" },
-  { href: "/get-started", label: "Get Started", look: "bg-bun text-cocoa" },
+  {
+    href: "/#goals",
+    label: "Goals",
+    fill: "var(--orange)",
+    ink: "text-cream",
+    icons: [Cheese, Avocado],
+  },
+  {
+    href: "/#plans",
+    label: "Plans",
+    fill: "var(--leaf)",
+    ink: "text-cream",
+    icons: [Tomato, Carrot],
+  },
+  {
+    href: "/#questions",
+    label: "Questions",
+    fill: "var(--butter)",
+    ink: "text-cocoa",
+    icons: [Bread],
+  },
 ];
 
-const drop = {
-  hidden: (index: number) => ({
-    y: "-115dvh",
-    transition: {
-      duration: 0.42,
-      ease: [0.6, 0, 0.8, 0.4] as const,
-      delay: index * 0.035,
-    },
-  }),
+/** How far each side moves in per tier, in percent of the pyramid's width. */
+const slope = 8.25;
+
+const tier = {
+  hidden: { opacity: 0, y: -48, scale: 0.86 },
   shown: (index: number) => ({
+    opacity: 1,
     y: 0,
+    scale: 1,
     transition: {
       type: "spring" as const,
-      stiffness: 190,
-      damping: 22,
-      // The bottom bun lands first.
-      delay: (layers.length - index) * 0.06,
+      stiffness: 260,
+      damping: 24,
+      delay: 0.16 + index * 0.07,
     },
   }),
 };
 
-const burgerButton =
+const roundButton =
   "grid size-14 cursor-pointer place-items-center rounded-full transition-colors duration-200 hover:bg-peach";
 
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState("100% 0%");
   const dialog = useRef<HTMLDialogElement>(null);
+  const still = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -67,21 +93,31 @@ export function SiteMenu() {
     return () => element?.close();
   }, []);
 
-  function show() {
+  function show(button: HTMLButtonElement) {
+    const box = button.getBoundingClientRect();
+    setOrigin(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
     dialog.current?.showModal();
     setOpen(true);
   }
+
+  const close = () => setOpen(false);
+  const closed = still
+    ? { opacity: 0 }
+    : { clipPath: `circle(0px at ${origin})` };
+  const opened = still
+    ? { opacity: 1 }
+    : { clipPath: `circle(150vmax at ${origin})` };
 
   return (
     <>
       <button
         type="button"
-        onClick={show}
+        onClick={(event) => show(event.currentTarget)}
         aria-label="Open menu"
         aria-haspopup="dialog"
-        className={burgerButton}
+        className={roundButton}
       >
-        <BurgerIcon open={false} />
+        <MenuIcon open={false} />
       </button>
 
       <dialog
@@ -89,97 +125,110 @@ export function SiteMenu() {
         aria-label="Menu"
         onCancel={(event) => {
           event.preventDefault();
-          setOpen(false);
+          close();
         }}
         className="menu"
       >
         <AnimatePresence onExitComplete={() => dialog.current?.close()}>
           {open && (
             <motion.div
-              key="burger"
-              initial="hidden"
-              animate="shown"
-              exit="hidden"
-              className="flex min-h-dvh flex-col"
+              key="pyramid"
+              initial={closed}
+              animate={opened}
+              exit={closed}
+              transition={{ duration: 0.5, ease: [0.6, 0, 0.2, 1] }}
+              className="flex min-h-dvh flex-col bg-cream pt-4 text-cocoa"
             >
-              <motion.div
-                custom={0}
-                variants={drop}
-                className="menu-layer z-10 shrink-0 bg-bun pt-4 pb-5 text-cocoa"
-              >
-                <Seeds />
-                <div className="pr-(--scrollbar)">
-                  <div className="wrap relative flex h-18 items-center justify-between pr-2 pl-5 sm:pr-3 sm:pl-7">
-                    <Link
-                      href="/"
-                      onClick={() => setOpen(false)}
-                      className="display text-[2rem] leading-none"
-                      aria-label={`${site.name}, home`}
-                    >
-                      {site.name}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setOpen(false)}
-                      aria-label="Close menu"
-                      className="grid size-14 cursor-pointer place-items-center rounded-full bg-cream transition-colors duration-200 hover:bg-white"
-                    >
-                      <BurgerIcon open={open} />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-
-              <nav aria-label="Main" className="flex flex-1 flex-col">
-                {layers.map((layer, index) => (
-                  <motion.div
-                    key={layer.href}
-                    custom={index + 1}
-                    variants={drop}
-                    className={`menu-layer group flex flex-1 ${layer.look}`}
-                    style={{ zIndex: layers.length - index }}
+              <div className="shrink-0 pr-(--scrollbar)">
+                <div className="wrap flex h-18 items-center justify-between pr-2 pl-5 sm:pr-3 sm:pl-7">
+                  <Link
+                    href="/"
+                    onClick={close}
+                    className="display text-[2rem] leading-none text-orange-deep"
+                    aria-label={`${site.name}, home`}
                   >
-                    <Link
-                      href={layer.href}
-                      onClick={() => setOpen(false)}
-                      className="menu-link display"
+                    {site.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={close}
+                    aria-label="Close menu"
+                    className={roundButton}
+                  >
+                    <MenuIcon open={open} />
+                  </button>
+                </div>
+              </div>
+
+              <motion.nav
+                aria-label="Main"
+                initial="hidden"
+                animate="shown"
+                className="pyramid"
+              >
+                {tiers.map((item, index) => {
+                  const [Left, Right] = item.icons;
+                  const top = index * slope;
+                  const bottom = top + slope;
+                  return (
+                    <motion.div
+                      key={item.href}
+                      custom={index}
+                      variants={tier}
+                      className="tier"
                     >
-                      <span className="wrap block px-5 sm:px-7">
-                        <span className="inline-block transition-transform duration-300 group-hover:translate-x-4">
-                          {layer.label}
-                        </span>
-                      </span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </nav>
+                      <Link
+                        href={item.href}
+                        onClick={close}
+                        className={`tier-link display ${item.ink}`}
+                        style={{ marginInline: `${top}%` }}
+                      >
+                        <Left />
+                        {item.label}
+                        {Right && <Right />}
+                      </Link>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        className="tier-shape"
+                        style={{ color: item.fill }}
+                      >
+                        <polygon
+                          points={`${top},0 ${100 - top},0 ${100 - bottom},100 ${bottom},100`}
+                        />
+                      </svg>
+                    </motion.div>
+                  );
+                })}
+
+                <motion.div
+                  custom={tiers.length}
+                  variants={tier}
+                  className="tier tier-base"
+                >
+                  <Link
+                    href="/#meal-bases"
+                    onClick={close}
+                    className="tier-link display text-cream"
+                  >
+                    Get Started
+                  </Link>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    className="tier-shape"
+                    style={{ color: "var(--tomato)" }}
+                  >
+                    <polygon points="0,0 100,0 100,72 50,100 0,72" />
+                  </svg>
+                </motion.div>
+              </motion.nav>
             </motion.div>
           )}
         </AnimatePresence>
       </dialog>
     </>
-  );
-}
-
-function Seeds() {
-  const seeds = [
-    [36, 28, -24],
-    [42, 62, 16],
-    [48, 34, 30],
-    [54, 68, -12],
-    [60, 26, 8],
-    [66, 60, -30],
-    [72, 34, 22],
-  ];
-  return (
-    <div aria-hidden="true" className="absolute inset-0">
-      {seeds.map(([left, top, turn]) => (
-        <span
-          key={left}
-          className="absolute h-2 w-3.5 rounded-full bg-cream sm:h-2.5 sm:w-5"
-          style={{ left: `${left}%`, top: `${top}%`, rotate: `${turn}deg` }}
-        />
-      ))}
-    </div>
   );
 }

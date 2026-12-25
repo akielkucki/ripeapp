@@ -13,7 +13,7 @@
   --marine: #0d5560;
   --leaf: #2f5a33;
   --lettuce: #5f9a3c;
-  --bun: #f0973d;
+  --tomato: #c5301f;
 }
 
 @theme inline {
@@ -28,7 +28,7 @@
   --color-beet: var(--beet);
   --color-marine: var(--marine);
   --color-leaf: var(--leaf);
-  --color-bun: var(--bun);
+  --color-tomato: var(--tomato);
   --font-sans: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
   --radius-panel: 2rem;
   --radius-section: clamp(2rem, 5vw, 4rem);
@@ -117,7 +117,7 @@
     transition-delay: calc(var(--order) * 65ms);
   }
 
-  /* Full-screen menu, built like a burger. */
+  /* Full-screen menu: an inverted food pyramid. */
   .menu {
     width: 100vw;
     max-width: none;
@@ -132,49 +132,110 @@
     background: transparent;
   }
 
-  .menu-layer {
+  .pyramid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: clamp(0.375rem, 1svh, 0.75rem);
+    width: min(100% - 2rem, 62rem, 120svh);
+    margin-inline: auto;
+    padding-block: clamp(0.5rem, 2svh, 1.5rem) clamp(1rem, 3.5svh, 2.5rem);
+  }
+
+  .tier {
     position: relative;
-    margin-bottom: calc(var(--layer-round) * -1);
-    border-radius: 0 0 var(--layer-round) var(--layer-round);
-    --layer-round: clamp(1.25rem, 4vh, 2.5rem);
+    display: flex;
+    flex: 1;
+    min-height: 3.75rem;
   }
 
-  .menu-layer:last-child {
-    margin-bottom: 0;
-    border-radius: 0;
+  .tier-base {
+    flex: 0.8;
+    margin-top: clamp(0.25rem, 1.2svh, 0.75rem);
   }
 
-  .menu-link {
+  .tier-base .tier-link {
+    padding-bottom: 1.1svh;
+  }
+
+  /* A thick stroke in the fill color rounds the corners evenly, however the tier stretches. */
+  .tier-shape {
+    --round: clamp(0.5rem, 1.9svh, 1.125rem);
+    position: absolute;
+    inset: var(--round);
+    width: calc(100% - var(--round) * 2);
+    height: calc(100% - var(--round) * 2);
+    overflow: visible;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: calc(var(--round) * 2);
+    stroke-linejoin: round;
+    transition: scale 300ms cubic-bezier(0.2, 0.9, 0.25, 1.4);
+    pointer-events: none;
+  }
+
+  .tier-shape > * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tier-link {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: 1;
     align-items: center;
-    min-height: 4rem;
-    padding-top: var(--layer-round);
-    font-size: clamp(1.75rem, min(9vw, 7.2vh), 5rem);
+    justify-content: center;
+    gap: clamp(0.5rem, 2.5vw, 2rem);
+    border-radius: 1.5rem;
+    font-size: clamp(1.375rem, min(7vw, 6svh), 4rem);
     line-height: 1;
+    white-space: nowrap;
   }
 
-  .menu-link:focus-visible {
-    outline-offset: -0.75rem;
-    border-radius: var(--layer-round);
+  .tier-link:hover + .tier-shape,
+  .tier-link:focus-visible + .tier-shape {
+    scale: 1.025;
   }
 
-  /* Frilly edge under the lettuce. */
-  .lettuce {
-    border-radius: 0;
+  .tier-link:focus-visible {
+    outline-offset: -0.5rem;
   }
 
-  .lettuce::after {
-    content: "";
-    position: absolute;
-    inset: calc(100% - 1px) 0 auto;
-    height: 1rem;
-    background: radial-gradient(
-        circle at 50% 0,
-        var(--leaf) 0.95rem,
-        transparent 1rem
-      )
-      0 0 / 2.25rem 1rem repeat-x;
+  .tier-icon {
+    flex: none;
+    width: clamp(1.75rem, min(11vw, 8.5svh), 5rem);
+    height: auto;
+    transition: rotate 300ms ease;
+  }
+
+  .tier-link:hover .tier-icon {
+    rotate: -8deg;
+  }
+
+  /* The last full tier is narrow, so its icon sits above the label. */
+  .tier:nth-child(4) .tier-link {
+    flex-direction: column;
+    gap: 0.75svh;
+    font-size: clamp(1.25rem, min(6vw, 5svh), 3.25rem);
+  }
+
+  .tier:nth-child(4) .tier-icon {
+    width: clamp(1.5rem, min(9vw, 6svh), 3.5rem);
+  }
+
+  @media (max-height: 30rem) {
+    .pyramid {
+      padding-block: 0 0.75rem;
+    }
+
+    .tier {
+      min-height: 2.75rem;
+    }
+
+    .tier:nth-child(4) .tier-link {
+      flex-direction: row;
+      gap: 0.5rem;
+    }
   }
 
   .wrap {
