@@ -22,7 +22,7 @@ function Hero() {
           skin, less bloating and a stronger body, and learn habits while
           you&apos;re young that last for life.
         </p>
-        <ButtonLink href="/get-started" look="cream" className="mt-10">
+        <ButtonLink href="/#meal-bases" look="cream" className="mt-10">
           Get Started
         </ButtonLink>
       </div>

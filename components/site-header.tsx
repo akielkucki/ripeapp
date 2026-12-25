@@ -16,7 +16,7 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1 sm:gap-4">
           <ButtonLink
-            href="/get-started"
+            href="/#meal-bases"
             look="orange"
             size="sm"
             className="py-3.5 max-sm:px-4"
